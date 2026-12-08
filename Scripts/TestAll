@@ -2,7 +2,10 @@
 set -euo pipefail
 
 dockerfile='Ubuntu.24.04.Dockerfile'
-script='swift build --swift-sdk "$SWIFT_WASM_SDK" --swift-sdks-path "$SWIFT_WASM_SDK_PATH"'
+# Both WebAssembly SDKs must build, each into its own scratch path.
+script='set -euo pipefail
+swift build --swift-sdk "$SWIFT_WASM_SDK" --swift-sdks-path "$SWIFT_WASM_SDK_PATH" --scratch-path .build/threads
+swift build --swift-sdk "$SWIFT_WASM_SDK_NO_THREADS" --swift-sdks-path "$SWIFT_WASM_SDK_PATH" --scratch-path .build/no-threads'
 
 # Building one product that uses a macro must not compile swift-syntax, because
 # the image’s SwiftPM uses prebuilts for that too.
