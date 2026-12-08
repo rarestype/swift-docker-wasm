@@ -13,6 +13,8 @@ SHELL ["/bin/bash", "-c"]
 ARG TARGETARCH
 ARG WASMTIME_VERSION="v44.0.1"
 ARG SWIFT_WASM_TRIPLE='wasm32-unknown-wasip1-threads'
+# The single-threaded SDK, for modules that must run without shared memory.
+ARG SWIFT_WASM_NO_THREADS_TRIPLE='wasm32-unknown-wasip1'
 ARG SWIFT_RELEASE='6.4.3'
 ARG SWIFT_NIGHTLY=
 ARG UBUNTU_VERSION='ubuntu24.04'
@@ -28,6 +30,7 @@ ARG SWIFT_OVERLAY_SHA256_AARCH64='f2a3bd1f24dd057ab108c02ff8972a03b694c5f55dbf95
 # these variables exported to the container
 ENV SWIFT_VERSION="${SWIFT_RELEASE}-${SWIFT_NIGHTLY:-RELEASE}"
 ENV SWIFT_WASM_SDK="${SWIFT_VERSION}-${SWIFT_WASM_TRIPLE}"
+ENV SWIFT_WASM_SDK_NO_THREADS="${SWIFT_VERSION}-${SWIFT_WASM_NO_THREADS_TRIPLE}"
 ENV SWIFT_WASM_SDK_PATH='/opt/swift/sdks'
 ENV SWIFT_INSTALLATION="/opt/swift/usr"
 ENV PATH="${PATH:+${PATH}:}${SWIFT_INSTALLATION}/bin"
@@ -71,11 +74,12 @@ apt update
 apt -y install curl xz-utils
 
 
-SWIFT_WASM_URL="https://github.com/rarestype/swift-sdk-wasm/releases/download/\
-swift-${SWIFT_VERSION}/${SWIFT_WASM_SDK}.artifactbundle.zip"
-
-echo "Downloading Swift WebAssembly SDK from: ${SWIFT_WASM_URL}"
-curl -fsSL "${SWIFT_WASM_URL}" -o swift-wasm.artifactbundle.zip
+SWIFT_WASM_RELEASE_URL="https://github.com/rarestype/swift-sdk-wasm/releases/download/\
+swift-${SWIFT_VERSION}"
+for sdk in "$SWIFT_WASM_SDK" "$SWIFT_WASM_SDK_NO_THREADS"; do
+    echo "Downloading Swift WebAssembly SDK from: ${SWIFT_WASM_RELEASE_URL}/${sdk}.artifactbundle.zip"
+    curl -fsSL "${SWIFT_WASM_RELEASE_URL}/${sdk}.artifactbundle.zip" -o "${sdk}.artifactbundle.zip"
+done
 
 # install wasmtime
 WASMTIME_URL="https://github.com/bytecodealliance/wasmtime/releases/download/\
@@ -161,7 +165,10 @@ ${SWIFT_OVERLAY_RELEASE}/swift-${SWIFT_VERSION}-linux-${ARCHITECTURE}.tar.gz"
 fi
 swift build --version
 
-swift sdk install swift-wasm.artifactbundle.zip --swift-sdks-path "$SWIFT_WASM_SDK_PATH"
+for sdk in "$SWIFT_WASM_SDK" "$SWIFT_WASM_SDK_NO_THREADS"; do
+    swift sdk install "${sdk}.artifactbundle.zip" --swift-sdks-path "$SWIFT_WASM_SDK_PATH"
+    rm "${sdk}.artifactbundle.zip"
+done
 
 # need to install a newer nodejs than is available by default
 echo "deb [signed-by=/usr/share/keyrings/nodesource.gpg] \

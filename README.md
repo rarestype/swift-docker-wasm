@@ -8,7 +8,7 @@ This setup allows you to host a runner on a macOS machine (e.g., Mac Mini) using
 
 1. **Runner Image**: The `runner` stage of `Ubuntu.24.04.Dockerfile` builds an image (`tayloraswift/swiftwasm:runner`) containing:
 * Ubuntu 24.04
-* Swift Toolchain & WASM SDK
+* Swift Toolchain & WASM SDKs (`$SWIFT_WASM_SDK` with threads, `$SWIFT_WASM_SDK_NO_THREADS` without)
 * GitHub Actions Runner Agent
 * Entrypoint logic to register itself dynamically.
 
