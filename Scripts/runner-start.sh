@@ -4,6 +4,9 @@
 # We default the image, but we do NOT default the target repo.
 IMAGE_NAME="${IMAGE_NAME:-tayloraswift/swiftwasm:runner}"
 CONTAINER_NAME="${CONTAINER_NAME:-swift-wasm-runner-ephemeral}"
+# Extra `docker run` options for this host, split on spaces, such as
+# `--device /dev/dri --group-add 990` to let jobs use the host’s GPU.
+CONTAINER_ARGS="${CONTAINER_ARGS:-}"
 
 # 1. Validate PAT
 if [ -z "$GH_RUNNER_PAT" ]; then
@@ -54,6 +57,7 @@ while true; do
         -e GITHUB_OWNER="$GITHUB_OWNER" \
         -e RUNNER_NAME="$RUNNER_ID" \
         -e RUNNER_LABELS \
+        $CONTAINER_ARGS \
         $IMAGE_NAME
 
     echo "Runner exited. Restarting in 5 seconds..."
