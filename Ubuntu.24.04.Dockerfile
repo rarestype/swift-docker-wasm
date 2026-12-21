@@ -315,16 +315,21 @@ ENV HOME=/root
 # so everyone runs the same versions. Pin a version by overriding these.
 ARG CLAUDE_CODE_VERSION=latest
 ARG QWEN_CODE_VERSION=latest
+ARG PI_VERSION=latest
 ENV DISABLE_AUTOUPDATER=1
+ENV PI_SKIP_VERSION_CHECK=1
 
 # Claude Code’s postinstall links its native binary. Qwen Code’s audio capture
-# helper is left disabled, since containers have no microphone.
+# helper is left disabled, since containers have no microphone, and Pi requires
+# no install scripts.
 RUN npm install -g --allow-scripts=@anthropic-ai/claude-code \
         "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
         "@qwen-code/qwen-code@${QWEN_CODE_VERSION}" \
+        "@earendil-works/pi-coding-agent@${PI_VERSION}" \
     && npm cache clean --force \
     && claude --version \
-    && qwen --version
+    && qwen --version \
+    && pi --version
 
 # Install Antigravity CLI system-wide
 RUN curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- --dir /usr/local/bin
