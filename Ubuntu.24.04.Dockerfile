@@ -15,16 +15,16 @@ ARG WASMTIME_VERSION="v44.0.1"
 ARG SWIFT_WASM_TRIPLE='wasm32-unknown-wasip1-threads'
 # The single-threaded SDK, for modules that must run without shared memory.
 ARG SWIFT_WASM_NO_THREADS_TRIPLE='wasm32-unknown-wasip1'
-ARG SWIFT_RELEASE='6.4.3'
+ARG SWIFT_RELEASE='6.4.4'
 ARG SWIFT_NIGHTLY=
 ARG UBUNTU_VERSION='ubuntu24.04'
-# The compiler, standard library and SwiftPM from rarestype/swift, which are
-# Apple’s release plus upstream fixes. Its SwiftPM uses prebuilt swift-syntax
-# for single-product builds (`--product`, `swift package js`). It must be built
-# for SWIFT_RELEASE; leave it empty to keep the toolchain’s own.
-ARG SWIFT_OVERLAY_RELEASE='swift-6.4.3-RELEASE-8dfc47a85'
-ARG SWIFT_OVERLAY_SHA256_X86_64='b5773e85dbad740e2c810af4ba67ff0ce13b804487f3434f0c60bb14331af9ed'
-ARG SWIFT_OVERLAY_SHA256_AARCH64='f2a3bd1f24dd057ab108c02ff8972a03b694c5f55dbf95243198d37d6ff8dc43'
+# The compiler, standard library, libdispatch and SwiftPM from rarestype/swift,
+# which are Apple’s release plus upstream fixes. Its SwiftPM uses prebuilt
+# swift-syntax for single-product builds (`--product`, `swift package js`). It
+# must be built for SWIFT_RELEASE; leave it empty to keep the toolchain’s own.
+ARG SWIFT_OVERLAY_RELEASE='swift-6.4.4-RELEASE-e8eb31925'
+ARG SWIFT_OVERLAY_SHA256_X86_64='65719c2f3d2ebfd8daba8fbbe90348a5b3cdd4d83431a1f0d14e009bfdbd4764'
+ARG SWIFT_OVERLAY_SHA256_AARCH64='2340c6bf31892718f2aa722ef492498bea223d3565aae643b4b2573adedc40db'
 
 
 # these variables exported to the container
